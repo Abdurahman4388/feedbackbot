@@ -29,8 +29,8 @@ def main():
     app.add_handler(handlers.get_admin_conversation_handler())
 
     logger.info("Bot is starting...")
-    # Start polling
-    app.run_polling()
+    # Start polling, drop stale updates
+    app.run_polling(drop_pending_updates=True)
 
 if __name__ == '__main__':
     main()
