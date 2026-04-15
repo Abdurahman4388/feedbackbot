@@ -28,14 +28,23 @@ if sector_admins_str:
 
 
 FEEDBACK_CATEGORIES = [
-    "Amir",
-    "Miktiil Amir",
-    "Bayt al-Maal",
-    "Da'wah & Irshaad",
-    "Ziyaara",
-    "Ummu Ma'amad (Charity)",
-    "Supportive Committee",
-    "Academic Support",
-    "Social Media / PR",
-    "General"
+    "Main Amir",
+    "Vise Amir",
+    "Dawah Wel Irshad",
+    "Beytal Maal",
+    "Ziyara and Social",
+    "Ummu Mabead Charity",
+    "Supportive",
+    "Academic and Training",
+    "Social Media and Communication",
+]
+
+SIDES = ["👨 Male", "👩 Female"]
+
+FEEDBACK_TYPES = [
+    ("📣 Complaint", "Complaint"),
+    ("💡 Suggestion", "Suggestion"),
+    ("🌱 Constructive Feedback", "Constructive Feedback"),
+    ("🙏 Appreciation", "Appreciation"),
+    ("❓ Question", "Question"),
 ]
