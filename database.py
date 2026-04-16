@@ -25,7 +25,6 @@ if DATABASE_URL:
                     feedback_type TEXT NOT NULL DEFAULT 'General',
                     side TEXT NOT NULL DEFAULT 'Unknown',
                     text TEXT NOT NULL,
-                    sender_id TEXT,
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             ''')
@@ -33,13 +32,13 @@ if DATABASE_URL:
         finally:
             conn.close()
 
-    def add_feedback(category: str, text: str, feedback_type: str = 'General', side: str = 'Unknown', sender_id=None):
+    def add_feedback(category: str, text: str, feedback_type: str = 'General', side: str = 'Unknown'):
         conn = get_connection()
         try:
             cursor = conn.cursor()
             cursor.execute(
-                "INSERT INTO feedback (category, feedback_type, side, text, sender_id, timestamp) VALUES (%s, %s, %s, %s, %s, %s)",
-                (category, feedback_type, side, text, str(sender_id) if sender_id else None, datetime.utcnow())
+                "INSERT INTO feedback (category, feedback_type, side, text, timestamp) VALUES (%s, %s, %s, %s, %s)",
+                (category, feedback_type, side, text, datetime.utcnow())
             )
             conn.commit()
         finally:
@@ -105,7 +104,6 @@ else:
                     feedback_type TEXT NOT NULL DEFAULT 'General',
                     side TEXT NOT NULL DEFAULT 'Unknown',
                     text TEXT NOT NULL,
-                    sender_id TEXT,
                     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             ''')
@@ -113,13 +111,13 @@ else:
         finally:
             conn.close()
 
-    def add_feedback(category: str, text: str, feedback_type: str = 'General', side: str = 'Unknown', sender_id=None):
+    def add_feedback(category: str, text: str, feedback_type: str = 'General', side: str = 'Unknown'):
         conn = get_connection()
         try:
             cursor = conn.cursor()
             cursor.execute(
-                "INSERT INTO feedback (category, feedback_type, side, text, sender_id, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
-                (category, feedback_type, side, text, str(sender_id) if sender_id else None, datetime.utcnow())
+                "INSERT INTO feedback (category, feedback_type, side, text, timestamp) VALUES (?, ?, ?, ?, ?)",
+                (category, feedback_type, side, text, datetime.utcnow())
             )
             conn.commit()
         finally:

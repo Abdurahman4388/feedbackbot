@@ -33,7 +33,7 @@ def _paginate(feedbacks: list, page: int):
     return feedbacks[start:start + PAGE_SIZE], len(feedbacks)
 
 
-def _feedback_text(feedbacks: list, title: str, page: int, show_sender: bool = False):
+def _feedback_text(feedbacks: list, title: str, page: int):
     items, total = _paginate(feedbacks, page)
     pages = max(1, -(-total // PAGE_SIZE))
     text = f"<b>{title}</b>  <i>(Page {page+1}/{pages})</i>\n\n"
@@ -45,8 +45,7 @@ def _feedback_text(feedbacks: list, title: str, page: int, show_sender: bool = F
             ftype = fb.get('feedback_type', 'General')
             side = fb.get('side', '')
             side_tag = f" | {'👨' if side == 'Male' else '👩'} {side}" if side else ""
-            sender_tag = f"\n🔍 <i>Sender: {html.escape(str(fb.get('sender_id', 'N/A')))}</i>" if show_sender and fb.get('sender_id') else ""
-            text += f"<b>{i}.</b> [{fb['timestamp'][:16]}]\n📌 {fb['category']}{side_tag} | 🏷 {ftype}\n{safe}{sender_tag}\n\n"
+            text += f"<b>{i}.</b> [{fb['timestamp'][:16]}]\n📌 {fb['category']}{side_tag} | 🏷 {ftype}\n{safe}\n\n"
     return text, total, pages
 
 
@@ -219,10 +218,6 @@ async def type_choice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
 
 async def receive_feedback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data['feedback_text'] = update.message.text
-    # Store sender info silently — never shown to user
-    user = update.effective_user
-    sender_info = f"@{user.username}" if user.username else f"{user.first_name} (ID: {user.id})"
-    context.user_data['sender_id'] = sender_info
     category = context.user_data.get('category')
     feedback_type = context.user_data.get('feedback_type')
     side = context.user_data.get('side', '')
@@ -254,8 +249,7 @@ async def confirm_feedback(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             context.user_data['category'],
             context.user_data['feedback_text'],
             context.user_data.get('feedback_type', 'General'),
-            context.user_data.get('side', 'Unknown'),
-            context.user_data.get('sender_id')
+            context.user_data.get('side', 'Unknown')
         )
         await query.edit_message_text(
             "✅ <b>Jazakallah Khair!</b>\n\nYour anonymous feedback has been recorded safely. 🙏",
@@ -330,7 +324,7 @@ async def admin_main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         context.user_data['view_feedbacks'] = feedbacks
         context.user_data['view_page'] = 0
         context.user_data['view_title'] = f"Feedback — {sector}"
-        text, total, pages = _feedback_text(feedbacks, f"Feedback — {sector}", 0, show_sender=False)
+        text, total, pages = _feedback_text(feedbacks, f"Feedback — {sector}", 0)
         markup = _nav_buttons(0, pages, "page", "admin_back")
         await query.edit_message_text(text, parse_mode="HTML", reply_markup=markup)
         return ADMIN_VIEW_PAGE
@@ -340,7 +334,7 @@ async def admin_main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         context.user_data['view_feedbacks'] = feedbacks
         context.user_data['view_page'] = 0
         context.user_data['view_title'] = "Recent Feedback — All Sectors"
-        text, total, pages = _feedback_text(feedbacks, "Recent Feedback — All Sectors", 0, show_sender=True)
+        text, total, pages = _feedback_text(feedbacks, "Recent Feedback — All Sectors", 0)
         markup = _nav_buttons(0, pages, "page", "admin_back")
         await query.edit_message_text(text, parse_mode="HTML", reply_markup=markup)
         return ADMIN_VIEW_PAGE
@@ -409,7 +403,7 @@ async def admin_filter_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         context.user_data['view_page'] = 0
         context.user_data['view_title'] = title
         show_sender = context.user_data.get('role') == 'main'
-        text, total, pages = _feedback_text(feedbacks, title, 0, show_sender=show_sender)
+        text, total, pages = _feedback_text(feedbacks, title, 0)
         markup = _nav_buttons(0, pages, "page", "admin_filter")
         await query.edit_message_text(text, parse_mode="HTML", reply_markup=markup)
         return ADMIN_VIEW_PAGE
@@ -445,7 +439,7 @@ async def admin_view_page(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         context.user_data['view_page'] = page
         back_cb = "admin_filter" if context.user_data.get('filter_side') else "admin_back"
         show_sender = context.user_data.get('role') == 'main'
-        text, total, pages = _feedback_text(feedbacks, title, page, show_sender=show_sender)
+        text, total, pages = _feedback_text(feedbacks, title, page)
         markup = _nav_buttons(page, pages, "page", back_cb)
         await query.edit_message_text(text, parse_mode="HTML", reply_markup=markup)
         return ADMIN_VIEW_PAGE
